@@ -3,7 +3,7 @@
         "environment": [
             "python"
         ],
-        "alias": ["python", "-m", "gt.unreal.wrapper"]
+        "alias": ["python", "-m", "gtvfx.unreal.wrapper"]
     },
     "UnrealEditor": {
         "environment": [
