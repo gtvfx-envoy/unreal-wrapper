@@ -1,5 +1,5 @@
 
-"""Command for gtvfx.unreal_init.wrapper"""
+"""Command for gtvfx.unreal.wrapper"""
 import argparse
 import logging
 import sys
