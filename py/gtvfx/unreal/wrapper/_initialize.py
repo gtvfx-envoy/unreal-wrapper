@@ -29,8 +29,8 @@ from typing import Optional
 
 import envoy
 
-import gt.winreg
-from gt.win32 import getFileVersion
+import gtvfx.winreg
+from gtvfx.win32 import getFileVersion
 
 log = logging.getLogger(__name__)
 
@@ -100,7 +100,7 @@ def resolveUnrealPath(version: Optional[str] = None) -> Optional[Path]:
     # ------------------------------------------------------------------ #
     def _reg_installed_dir(ver: str) -> Optional[str]:
         path = (winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\EpicGames\Unreal Engine\{ver}")
-        return gt.winreg.getRegistryValue(path, "InstalledDirectory")
+        return gtvfx.winreg.getRegistryValue(path, "InstalledDirectory")
 
     if version:
         location = _reg_installed_dir(version)
@@ -151,7 +151,7 @@ def resolveUnrealPath(version: Optional[str] = None) -> Optional[Path]:
     
     else:
         # Enumerate all version subkeys and return the highest that has a value
-        subkeys = gt.winreg.getRegistrySubkeys(_EPIC_REGISTRY_BASE) or []
+        subkeys = gtvfx.winreg.getRegistrySubkeys(_EPIC_REGISTRY_BASE) or []
         # Keep only keys that look like a version number (e.g. '5.7', '5.4')
         version_keys = [k for k in subkeys if re.fullmatch(r"\d+\.\d+", k)]
         version_keys.sort(key=_sort_version_key, reverse=True)
@@ -246,7 +246,7 @@ def isDxCurrent() -> bool:
         
     """
     # Get the current DirectX version from the registry
-    installed_ver = gt.winreg.getRegistryValue(DX_REG_PATH, "Version")
+    installed_ver = gtvfx.winreg.getRegistryValue(DX_REG_PATH, "Version")
     
     if installed_ver is None:
         # We can already assume it's not current if it's not in the registry
@@ -338,7 +338,7 @@ def getRegisteredBuilds() -> Optional[dict[str, str]]:
         ```
         
     """
-    return gt.winreg.getRegistryValues(UNREAL_BUILDS_PATH)
+    return gtvfx.winreg.getRegistryValues(UNREAL_BUILDS_PATH)
 
 
 def getBuildPath(build_id: str) -> Optional[str]:
@@ -358,7 +358,7 @@ def getBuildPath(build_id: str) -> Optional[str]:
         ```
         
     """
-    return gt.winreg.getRegistryValue(UNREAL_BUILDS_PATH, build_id)
+    return gtvfx.winreg.getRegistryValue(UNREAL_BUILDS_PATH, build_id)
 
 
 def listBuildIds() -> Optional[list[str]]:
@@ -379,7 +379,7 @@ def listBuildIds() -> Optional[list[str]]:
         ```
         
     """
-    builds = gt.winreg.getRegistryValues(UNREAL_BUILDS_PATH)
+    builds = gtvfx.winreg.getRegistryValues(UNREAL_BUILDS_PATH)
     return list(builds.keys()) if builds else None
 
 
@@ -409,7 +409,7 @@ def registerBuild(version: Optional[str] = None) -> bool:
         log.warning("registerBuild: Unreal Engine location does not exist: %s", unreal_path)
 
     # Register the build
-    success = gt.winreg.setRegistryValueString(UNREAL_BUILDS_PATH,
+    success = gtvfx.winreg.setRegistryValueString(UNREAL_BUILDS_PATH,
                                                build_id,
                                                unreal_location)
     
@@ -441,7 +441,7 @@ def registerBuildWithPath(major_version: str, minor_version: str, location: str)
     build_id = f"{major_version}.{minor_version}"
     
     # Register the build
-    success = gt.winreg.setRegistryValueString(UNREAL_BUILDS_PATH, build_id, location)
+    success = gtvfx.winreg.setRegistryValueString(UNREAL_BUILDS_PATH, build_id, location)
     
     if success:
         log.info(f"Successfully registered Unreal Engine {build_id} at {location}")
@@ -478,7 +478,7 @@ def removeRegisteredBuilds() -> bool:
         normalized_current = str(current_path).replace('\\', '/')
         
         # Get all current build registrations
-        builds = gt.winreg.getRegistryValues(UNREAL_BUILDS_PATH)
+        builds = gtvfx.winreg.getRegistryValues(UNREAL_BUILDS_PATH)
         
         if not builds:
             log.debug("No registered builds found to remove")
@@ -495,7 +495,7 @@ def removeRegisteredBuilds() -> bool:
                 
             # Only remove if locations match
             if normalized_registered == normalized_current:
-                if gt.winreg.deleteRegistryValue(UNREAL_BUILDS_PATH, build_id):
+                if gtvfx.winreg.deleteRegistryValue(UNREAL_BUILDS_PATH, build_id):
                     log.debug(f"Removed build registration: {build_id} "
                               f"(matched location: {normalized_current})")
                     removed_count += 1
